@@ -13,17 +13,50 @@
       color: var(--navy); background: #fff; text-align: center; padding: 2rem;
     }
     h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 800; margin: 0 0 .5rem; letter-spacing: -0.02em; }
-    h1 span { color: var(--teal); }
+    h1 { white-space: nowrap; }
+    .swap { position: relative; display: inline-block; vertical-align: bottom; height: 1.25em; color: var(--teal);
+            transition: width .5s cubic-bezier(.4,0,.2,1); }
+    .word { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 1; transform: translateY(0);
+            transition: opacity .6s ease, transform .6s cubic-bezier(.4,0,.2,1); }
+    .word.enter { opacity: 0; transform: translateY(.45em); }
+    .word.leave { opacity: 0; transform: translateY(-.45em); }
+    @media (prefers-reduced-motion: reduce) { .word, .word.enter, .word.leave { transform: none; } }
     p { margin: 0; color: #64748b; font-size: 1.1rem; }
     .rule { width: 56px; height: 4px; border-radius: 2px; background: var(--teal); margin: 1.5rem auto; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Hello, <span>World</span></h1>
-    <div class="rule"></div>
-    <p>Intra-Document Language Composition and Its Impact on LLM Multilingual Capabilities</p>
-    <p style="margin-top:.5rem;font-size:.95rem">Project page coming soon.</p>
+    <h1>Hello, <span class="swap" id="swap"><span class="word" lang="en">World</span></span></h1>
+    <div class="rule" style="margin-bottom:0"></div>
   </main>
+  <script>
+    // [word, BCP-47 language]; English first.
+    const WORDS = [
+      ["World","en"], ["Welt","de"], ["Mundo","es"], ["Мир","ru"], ["Monde","fr"], ["עולם","he"],
+      ["世界","zh"], ["Mondo","it"], ["العالم","ar"], ["Dünya","tr"], ["Wereld","nl"], ["दुनिया","hi"],
+      ["Świat","pl"], ["世界","ja"], ["Mundo","pt"], ["Κόσμος","el"], ["Dunia","id"], ["Svět","cs"],
+      ["Mundua","eu"], ["Kosmos","sv"]
+    ];
+    const box = document.getElementById("swap");
+    let i = 0;
+    function fit(el) { box.style.width = el.offsetWidth + "px"; }
+    const first = box.firstElementChild;
+    document.fonts.ready.then(() => fit(first));
+    setInterval(() => {
+      i = (i + 1) % WORDS.length;
+      const old = box.lastElementChild;
+      const el = document.createElement("span");
+      el.className = "word enter";
+      el.textContent = WORDS[i][0];
+      el.lang = WORDS[i][1];
+      box.appendChild(el);
+      fit(el);
+      void el.offsetWidth;                 // commit the start state
+      el.classList.remove("enter");        // new word rises in
+      old.classList.add("leave");          // old word drifts up and fades
+      setTimeout(() => old.remove(), 700);
+    }, 2000);
+  </script>
 </body>
 </html>
